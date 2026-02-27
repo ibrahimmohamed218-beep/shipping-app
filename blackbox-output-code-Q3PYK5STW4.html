@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع شحنة - شركة الشحن</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        :root { --primary: #2563eb; --primary-dark: #1d4ed8; --success: #10b981; --gray: #6b7280; --light: #f3f4f6; --white: #ffffff; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; color: white; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .card { background: var(--white); border-radius: 16px; padding: 25px; margin-bottom: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .card h2 { color: #1f2937; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 12px 20px; border: none; background: var(--light); color: var(--gray); border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.3s; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #374151; font-weight: 600; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 15px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+        .btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+        .btn:hover { background: var(--primary-dark); }
+        .btn.success { background: var(--success); }
+        .tracking-result { display: none; }
+        .tracking-result.show { display: block; }
+        .shipment-header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .tracking-number { font-size: 1.8rem; font-weight: 700; letter-spacing: 2px; }
+        .status-badge { display: inline-block; padding: 6px 15px; background: rgba(255,255,255,0.2); border-radius: 20px; margin-top: 10px; font-size: 0.9rem; }
+        .shipment-details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .detail-item { background: var(--light); padding: 15px; border-radius: 8px; }
+        .detail-item label { color: var(--gray); font-size: 0.85rem; display: block; margin-bottom: 5px; }
+        .detail-item span { color: #1f2937; font-weight: 600; }
+        .timeline { position: relative; padding-right: 30px; }
+        .timeline::before { content: ''; position: absolute; right: 8px; top: 0; bottom: 0; width: 2px; background: #e5e7eb; }
+        .timeline-item { position: relative; padding-bottom: 25px; }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-dot { position: absolute; right: -26px; top: 0; width: 18px; height: 18px; background: var(--primary); border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 3px var(--primary); }
+        .timeline-item.completed .timeline-dot { background: var(--success); box-shadow: 0 0 0 3px var(--success); }
+        .timeline-content { background: var(--light); padding: 15px; border-radius: 8px; }
+        .timeline-title { font-weight: 700; color: #1f2937; margin-bottom: 5px; }
+        .timeline-desc { color: var(--gray); font-size: 0.9rem; margin-bottom: 8px; }
+        .timeline-time { color: var(--primary); font-size: 0.85rem; font-weight: 600; }
+        .success-message { display: none; background: #d1fae5; border: 1px solid #10b981; color: #065f46; padding: 15px; border-radius: 8px; margin-top: 15px; text-align: center; }
+        .success-message.show { display: block; }
+        @media (max-width: 600px) { .shipment-details { grid-template-columns: 1fr; } .header h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-truck"></i> شركة الشحن السريع</h1>
+            <p>تتبع شحنتك بسهولة وأمان</p>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('track')"><i class="fas fa-search"></i> تتبع شحنة</button>
+            <button class="tab-btn" onclick="showTab('create')"><i class="fas fa-plus"></i> إنشاء شحنة</button>
+        </div>
+        <div id="track" class="tab-content active">
+            <div class="card">
+                <h2><i class="fas fa-search-location"></i> تتبع الشحنة</h2>
+                <div class="form-group">
+                    <label>رقم التتبع</label>
+                    <input type="text" id="trackingInput" placeholder="أدخل رقم التتبع">
+                </div>
+                <button class="btn" onclick="trackShipment()">تتبع الشحنة</button>
+                <button class="btn success" style="margin-top: 10px;" onclick="loadDemoData()"><i class="fas fa-magic"></i> بيانات تجريبية</button>
+                <div id="trackingResult" class="tracking-result">
+                    <div class="shipment-header">
+                        <div class="tracking-number" id="resultTrackingNumber"></div>
+                        <div class="status-badge" id="resultStatus"></div>
+                    </div>
+                    <div class="shipment-details">
+                        <div class="detail-item"><label>المرسل</label><span id="resultSender"></span></div>
+                        <div class="detail-item"><label>المستلم</label><span id="resultReceiver"></span></div>
+                        <div class="detail-item"><label>من</label><span id="resultOrigin"></span></div>
+                        <div class="detail-item"><label>إلى</label><span id="resultDestination"></span></div>
+                        <div class="detail-item"><label>الوزن</label><span id="resultWeight"></span></div>
+                        <div class="detail-item"><label>تاريخ الإنشاء</label><span id="resultDate"></span></div>
+                    </div>
+                    <h3 style="margin-bottom: 15px; color: #1f2937;"><i class="fas fa-history"></i> سجل التتبع</h3>
+                    <div class="timeline" id="timeline"></div>
+                </div>
+            </div>
+        </div>
+        <div id="create" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-box-open"></i> إنشاء شحنة جديدة</h2>
+                <form id="createForm" onsubmit="createShipment(event)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group"><label>اسم المرسل</label><input type="text" id="senderName" required></div>
+                        <div class="form-group"><label>هاتف المرسل</label><input type="tel" id="senderPhone" required></div>
+                    </div>
+                    <div class="form-group"><label>عنوان المرسل</label><input type="text" id="senderAddress" required></div>
+                    <hr style="margin: 20px 0; border-color: #e5e7eb;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group"><label>اسم المستلم</label><input type="text" id="receiverName" required></div>
+                        <div class="form-group"><label>هاتف المستلم</label><input type="tel" id="receiverPhone" required></div>
+                    </div>
+                    <div class="form-group"><label>عنوان المستلم</label><input type="text" id="receiverAddress" required></div>
+                    <div class="form-group"><label>وصف الطرد</label><input type="text" id="packageDesc" required></div>
+                    <div class="form-group"><label>الوزن (كجم)</label><input type="number" id="weight" required></div>
+                    <button type="submit" class="btn"><i class="fas fa-plus"></i> إنشاء الشحنة</button>
+                </form>
+                <div id="successMessage" class="success-message">
+                    <i class="fas fa-check-circle"></i> <strong>تم إنشاء الشحنة!</strong><br>رقم التتبع: <span id="newTrackingNumber" style="font-weight: bold;"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let shipments = {
+            'SHP12345678': { trackingNumber: 'SHP12345678', senderName: 'أحمد محمد', senderPhone: '0123456789', receiverName: 'محمد علي', receiverPhone: '0987654321', origin: 'القاهرة', destination: 'الإسكندرية', weight: '2.5 كجم', status: 'في الطريق', createdAt: '2024-01-15 10:30:00', timeline: [{ status: 'تم إنشاء الشحنة', location: 'القاهرة', time: '2024-01-15 10:30:00', desc: 'تم استلام الشحنة من المرسل' }, { status: 'تم الاستلام', location: 'فرع القاهرة', time: '2024-01-15 14:00:00', desc: 'وصلت الشحنة إلى فرع القاهرة' }, { status: 'في الطريق', location: 'على الطريق السريع', time: '2024-01-16 08:00:00', desc: 'الشحنة في طريقها إلى الإسكندرية' }, { status: 'وصلت للفرع', location: 'فرع الإسكندرية', time: '2024-01-16 12:30:00', desc: 'وصلت الشحنة لفرع التسليم' }] },
+            'SHP87654321': { trackingNumber: 'SHP87654321', senderName: 'شركة التقنية', senderPhone: '0111222333', receiverName: 'سارة أحمد', receiverPhone: '0555444333', origin: 'الدمام', destination: 'الرياض', weight: '5 كجم', status: 'تم التسليم', createdAt: '2024-01-10 09:00:00', timeline: [{ status: 'تم إنشاء الشحنة', location: 'الدمام', time: '2024-01-10 09:00:00', desc: 'تم استلام الشحنة' }, { status: 'في الطريق', location: 'الدمام - الرياض', time: '2024-01-11 07:00:00', desc: 'الشحن في الطريق' }, { status: 'تم التسليم', location: 'الرياض', time: '2024-01-12 15:00:00', desc: 'تم تسليم الشحنة للمستلم ✓' }] }
+        };
+        function showTab(tabName) { document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active')); document.getElementById(tabName).classList.add('active'); event.target.classList.add('active'); }
+        function trackShipment() { const trackingNumber = document.getElementById('trackingInput').value.trim().toUpperCase(); if (!trackingNumber) { alert('الرجاء إدخال رقم التتبع'); return; } const shipment = shipments[trackingNumber]; if (!shipment) { alert('لم يتم العثور على الشحنة. جرب: SHP12345678'); return; } document.getElementById('resultTrackingNumber').textContent = shipment.trackingNumber; document.getElementById('resultStatus').textContent = shipment.status; document.getElementById('resultSender').textContent = shipment.senderName; document.getElementById('resultReceiver').textContent = shipment.receiverName; document.getElementById('resultOrigin').textContent = shipment.origin; document.getElementById('resultDestination').textContent = shipment.destination; document.getElementById('resultWeight').textContent = shipment.weight; document.getElementById('resultDate').textContent = shipment.createdAt; let timelineHTML = ''; shipment.timeline.forEach((item, index) => { const completed = index === 0 ? 'completed' : ''; timelineHTML += `<div class="timeline-item ${completed}"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-title">${item.status}</div><div class="timeline-desc">${item.desc}</div><div class="timeline-time"><i class="fas fa-map-marker-alt"></i> ${item.location} | ${item.time}</div></div></div>`; }); document.getElementById('timeline').innerHTML = timelineHTML; document.getElementById('trackingResult').classList.add('show'); }
+        function loadDemoData() { document.getElementById('trackingInput').value = 'SHP12345678'; trackShipment(); }
+        function createShipment(event) { event.preventDefault(); const trackingNumber = 'SHP' + Math.floor(10000000 + Math.random() * 90000000); document.getElementById('newTrackingNumber').textContent = trackingNumber; document.getElementById('successMessage').classList.add('show'); document.getElementById('createForm').reset(); }
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+    </script>
+</body>
+</html>
